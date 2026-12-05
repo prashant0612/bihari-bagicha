@@ -46,6 +46,10 @@ export default function ProductCard({ product, index = 0 }) {
         >
           <HeartIcon filled={wished} className="h-4 w-4" />
         </button>
+
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 bg-white/90 py-2 text-center text-xs font-semibold text-stone-800 opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          Quick View
+        </span>
       </div>
 
       {/* Body */}

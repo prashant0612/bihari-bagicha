@@ -118,7 +118,7 @@ export default function Header() {
                 <PackageIcon className="h-5 w-5" />
                 <span className="hidden lg:inline">Orders</span>
                 {orders.length > 0 && (
-                  <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-600 px-1 text-[10px] font-bold text-white">
+                  <span key={orders.length} className="animate-pop absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-600 px-1 text-[10px] font-bold text-white">
                     {orders.length}
                   </span>
                 )}
@@ -134,7 +134,7 @@ export default function Header() {
                 <HeartIcon filled={wishlistOnly} className="h-5 w-5" />
                 <span className="hidden lg:inline">Wishlist</span>
                 {wishlist.length > 0 && (
-                  <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                  <span key={wishlist.length} className="animate-pop absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
                     {wishlist.length}
                   </span>
                 )}
@@ -148,7 +148,7 @@ export default function Header() {
                 <CartIcon className="h-5 w-5" />
                 <span className="hidden sm:inline">Cart</span>
                 {cartCount > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-bold text-green-950">
+                  <span key={cartCount} className="animate-pop flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-bold text-green-950">
                     {cartCount}
                   </span>
                 )}

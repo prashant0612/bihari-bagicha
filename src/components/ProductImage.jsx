@@ -7,6 +7,7 @@ import { PRODUCT_IMAGES } from "../data/productImages";
  */
 export default function ProductImage({ product, className = "" }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const src = PRODUCT_IMAGES[product.id];
 
   if (!src || failed) {
@@ -28,8 +29,9 @@ export default function ProductImage({ product, className = "" }) {
       src={src}
       alt={product.name}
       loading="lazy"
+      onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
-      className={`img-fade ${className}`}
+      className={`bg-stone-100 transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"} ${className}`}
     />
   );
 }

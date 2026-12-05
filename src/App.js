@@ -7,6 +7,7 @@ import Checkout from "./components/Checkout";
 import OrderSuccess from "./components/OrderSuccess";
 import Orders from "./components/Orders";
 import Toast from "./components/Toast";
+import BackToTop from "./components/BackToTop";
 import Home from "./pages/Home";
 
 function Shell() {
@@ -29,6 +30,7 @@ function Shell() {
       <CartDrawer />
       <QuickView />
       <Toast />
+      <BackToTop />
     </div>
   );
 }

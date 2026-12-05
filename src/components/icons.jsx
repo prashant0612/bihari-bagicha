@@ -167,6 +167,13 @@ export const CashIcon = ({ className = "h-5 w-5" }) => (
   </svg>
 );
 
+export const ArrowUpIcon = ({ className = "h-5 w-5" }) => (
+  <svg {...base} className={className} aria-hidden="true">
+    <path d="M12 19V5" />
+    <path d="m5 12 7-7 7 7" />
+  </svg>
+);
+
 export const PhoneDeviceIcon = ({ className = "h-5 w-5" }) => (
   <svg {...base} className={className} aria-hidden="true">
     <rect x="6" y="2" width="12" height="20" rx="2" />
