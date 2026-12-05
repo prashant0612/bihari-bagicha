@@ -67,13 +67,13 @@ export default function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-40">
-      {/* Utility bar */}
+    <>
+      {/* Utility bar — scrolls away, only the main header stays sticky */}
       <div className="bg-green-950 text-green-100">
         <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-3 text-[11px] sm:px-6">
-          <p className="flex items-center gap-1.5 font-medium">
-            <TruckIcon className="h-3.5 w-3.5 text-amber-400" />
-            Farm-fresh from Bihar, delivered in Bangalore within 24 hours
+          <p className="flex min-w-0 items-center gap-1.5 font-medium">
+            <TruckIcon className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <span className="truncate">Farm-fresh from Bihar, delivered in Bangalore within 24 hours</span>
           </p>
           <p className="hidden items-center gap-1.5 sm:flex">
             <PhoneIcon className="h-3.5 w-3.5 text-amber-400" />
@@ -84,6 +84,7 @@ export default function Header() {
         </div>
       </div>
 
+      <header className="sticky top-0 z-40">
       {/* Main bar */}
       <div
         className={`border-b border-stone-200 bg-white/95 backdrop-blur transition-shadow duration-300 ${
@@ -91,13 +92,13 @@ export default function Header() {
         }`}
       >
         <div className="mx-auto max-w-7xl px-3 sm:px-6">
-          <div className="flex h-[68px] items-center gap-3 sm:gap-6">
+          <div className="flex h-16 items-center gap-3 sm:h-[68px] sm:gap-4 lg:gap-6">
             <button onClick={() => goToShop("All")} className="flex shrink-0 items-center gap-2.5" aria-label="Bihari Bagicha — home">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-800 text-white">
                 <LeafIcon className="h-5 w-5" />
               </span>
               <span className="text-left leading-tight">
-                <span className="block font-serif text-[19px] font-bold tracking-tight text-stone-900">
+                <span className="block whitespace-nowrap font-serif text-[17px] font-bold tracking-tight text-stone-900 sm:text-[19px]">
                   Bihari <span className="text-green-800">Bagicha</span>
                 </span>
                 <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 sm:block">
@@ -106,38 +107,43 @@ export default function Header() {
               </span>
             </button>
 
-            <div className="hidden flex-1 justify-center md:flex">
+            <div className="hidden flex-1 justify-center lg:flex">
               <div className="w-full max-w-xl">{searchBox("search-desktop")}</div>
             </div>
 
-            <nav className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:ml-0">
+            <nav className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:ml-0">
               <button
                 onClick={() => setView("orders")}
-                className="relative flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 sm:px-3"
+                aria-label="My orders"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 sm:px-3"
               >
-                <PackageIcon className="h-5 w-5" />
+                <span className="relative">
+                  <PackageIcon className="h-5 w-5" />
+                  {orders.length > 0 && (
+                    <span key={orders.length} className="animate-pop absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-600 px-1 text-[10px] font-bold text-white">
+                      {orders.length}
+                    </span>
+                  )}
+                </span>
                 <span className="hidden lg:inline">Orders</span>
-                {orders.length > 0 && (
-                  <span key={orders.length} className="animate-pop absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-600 px-1 text-[10px] font-bold text-white">
-                    {orders.length}
-                  </span>
-                )}
               </button>
 
               <button
                 onClick={onWishlistClick}
                 aria-label="Wishlist"
-                className={`relative flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium transition hover:bg-stone-100 sm:px-3 ${
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium transition hover:bg-stone-100 sm:px-3 ${
                   wishlistOnly ? "text-rose-700" : "text-stone-700"
                 }`}
               >
-                <HeartIcon filled={wishlistOnly} className="h-5 w-5" />
+                <span className="relative">
+                  <HeartIcon filled={wishlistOnly} className="h-5 w-5" />
+                  {wishlist.length > 0 && (
+                    <span key={wishlist.length} className="animate-pop absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                      {wishlist.length}
+                    </span>
+                  )}
+                </span>
                 <span className="hidden lg:inline">Wishlist</span>
-                {wishlist.length > 0 && (
-                  <span key={wishlist.length} className="animate-pop absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
-                    {wishlist.length}
-                  </span>
-                )}
               </button>
 
               <button
@@ -156,7 +162,7 @@ export default function Header() {
             </nav>
           </div>
 
-          <div className="pb-3 md:hidden">{searchBox("search-mobile")}</div>
+          <div className="pb-3 lg:hidden">{searchBox("search-mobile")}</div>
         </div>
 
         {/* Category nav */}
@@ -186,6 +192,7 @@ export default function Header() {
           </div>
         </nav>
       </div>
-    </header>
+      </header>
+    </>
   );
 }
