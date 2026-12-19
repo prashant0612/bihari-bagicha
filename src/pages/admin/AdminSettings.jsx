@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { DELIVERY_SETTINGS_KEY, getDeliverySettings } from "../../data/demoMarketplace";
 import { save } from "../../utils/browserStorage";
-import AdminLayout from "./AdminLayout";
+import WorkspaceLayout from "../../components/WorkspaceLayout";
 
 export default function AdminSettings() {
   const [settings, setSettings] = useState(getDeliverySettings);
@@ -34,7 +34,7 @@ export default function AdminSettings() {
   }
 
   return (
-    <AdminLayout>
+    <WorkspaceLayout>
       <h1 className="font-serif text-3xl font-bold">Settings</h1>
       <p className="mt-2 text-sm text-stone-600">Manage the delivery rules used by the demo checkout.</p>
       <form onSubmit={submit} className="mt-5 max-w-xl space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
@@ -52,6 +52,6 @@ export default function AdminSettings() {
         {message && <p role="status" className="text-sm text-green-800">{message}</p>}
         {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
       </form>
-    </AdminLayout>
+    </WorkspaceLayout>
   );
 }

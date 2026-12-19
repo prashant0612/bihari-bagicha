@@ -14,13 +14,27 @@ import AdminSellers from "./pages/admin/AdminSellers";
 import AdminProducts from "./pages/admin/AdminProducts";
 import AdminOrders from "./pages/admin/AdminOrders";
 import AdminSettings from "./pages/admin/AdminSettings";
+import AdminSettlements from "./pages/admin/AdminSettlements";
+import AdminReturns from "./pages/admin/AdminReturns";
+import AdminNotifications from "./pages/admin/AdminNotifications";
+import ModeratorDashboard from "./pages/admin/ModeratorDashboard";
+import SellerDashboard from "./pages/seller/SellerDashboard";
+import SellerEarnings from "./pages/seller/SellerEarnings";
 
-const adminPages = new Map([
+const workspacePages = new Map([
   ["/admin", AdminDashboard],
   ["/admin/sellers", AdminSellers],
   ["/admin/products", AdminProducts],
   ["/admin/orders", AdminOrders],
   ["/admin/settings", AdminSettings],
+  ["/admin/settlements", AdminSettlements],
+  ["/admin/returns", AdminReturns],
+  ["/admin/notifications", AdminNotifications],
+  ["/seller", SellerDashboard],
+  ["/seller/earnings", SellerEarnings],
+  ["/moderator", ModeratorDashboard],
+  ["/moderator/sellers", AdminSellers],
+  ["/moderator/products", AdminProducts],
 ]);
 
 function Shell() {
@@ -49,9 +63,10 @@ function Shell() {
 }
 
 export default function App() {
-  const AdminPage = adminPages.get(window.location.pathname.replace(/\/$/, ""));
-  if (AdminPage) {
-    return <AdminPage />;
+  const pathname = window.location.pathname.replace(/\/$/, "");
+  const WorkspacePage = workspacePages.get(pathname);
+  if (WorkspacePage) {
+    return <WorkspacePage moderator={pathname.startsWith("/moderator/")} />;
   }
 
   return (

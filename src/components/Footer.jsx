@@ -53,6 +53,7 @@ export default function Footer() {
               </button>
             </li>
             <li className="text-stone-400">{freeDeliveryMessage}</li>
+            <li><a href="/seller" className="text-stone-400 transition hover:text-white">Seller workspace (demo)</a></li>
             <li className="text-stone-400">Delivery slots: 8–11 AM &amp; 5–8 PM</li>
             <li className="text-stone-400">Cash on Delivery available</li>
           </ul>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import AdminLayout from "./AdminLayout";
+import WorkspaceLayout from "../../components/WorkspaceLayout";
 
 const fieldClass = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm";
 const badgeColors = {
@@ -10,7 +10,7 @@ const badgeColors = {
   Blocked: "bg-rose-50 text-rose-800",
 };
 
-export default function AdminRecords({ title, description, records, statuses, children }) {
+export default function AdminRecords({ title, description, records, statuses, children, workspace }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [selectedId, setSelectedId] = useState(null);
@@ -22,7 +22,7 @@ export default function AdminRecords({ title, description, records, statuses, ch
   );
 
   return (
-    <AdminLayout>
+    <WorkspaceLayout workspace={workspace}>
       <header>
         <h1 className="font-serif text-3xl font-bold">{title}</h1>
         <p className="mt-2 text-sm text-stone-600">{description}</p>
@@ -72,6 +72,6 @@ export default function AdminRecords({ title, description, records, statuses, ch
           )}
         </section>
       </div>
-    </AdminLayout>
+    </WorkspaceLayout>
   );
 }

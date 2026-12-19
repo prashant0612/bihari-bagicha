@@ -59,7 +59,7 @@ export default function QuickView() {
   const off = discountPct(p.price, p.mrp);
 
   const handleAdd = () => {
-    addToCart(p, qty);
+    if (!addToCart(p, qty)) return;
     setQuickView(null);
     setCartOpen(true);
   };

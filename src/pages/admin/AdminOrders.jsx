@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { getAdminOrders, SAMPLE_ORDER_STATUS_KEY } from "../../data/adminDashboard";
-import { ORDERS_KEY, ORDER_STATUSES } from "../../data/demoMarketplace";
+import { getSellers, ORDER_STATUSES } from "../../data/demoMarketplace";
+import { advanceOrder, getFulfillments, nextOrderStatus } from "../../data/demoOrders";
+import { recordNotification } from "../../data/demoNotifications";
 import { load, save } from "../../utils/browserStorage";
 import { inr } from "../../utils/format";
 import AdminRecords from "./AdminRecords";
@@ -8,6 +10,7 @@ import AdminRecords from "./AdminRecords";
 export default function AdminOrders() {
   const [orders, setOrders] = useState(getAdminOrders);
   const [error, setError] = useState("");
+  const sellers = getSellers();
 
   function advance(order) {
     const current = getAdminOrders().find(({ id }) => id === order.id);
@@ -16,13 +19,16 @@ export default function AdminOrders() {
       setError("This order changed. Review its current status before updating it.");
       return;
     }
-    const step = ORDER_STATUSES.indexOf(current.status);
-    const next = step >= 0 && ORDER_STATUSES[step + 1];
+    const next = nextOrderStatus(current.status);
     if (!next) return;
 
+    const updated = current.sample ? null : advanceOrder(order.id, current.status);
     const saved = current.sample
       ? save(SAMPLE_ORDER_STATUS_KEY, { ...load(SAMPLE_ORDER_STATUS_KEY, {}), [order.id]: next })
-      : save(ORDERS_KEY, load(ORDERS_KEY, []).map((entry) => entry.id === order.id ? { ...entry, status: next } : entry));
+      : Boolean(updated);
+    if (updated && updated.status !== current.status) {
+      recordNotification("Buyer", "WhatsApp", `Order #${order.id}: ${updated.status.toLowerCase()}`);
+    }
     setError(saved ? "" : "Couldn't save this order in this browser.");
     setOrders(getAdminOrders());
   }
@@ -39,8 +45,8 @@ export default function AdminOrders() {
       statuses={ORDER_STATUSES}
     >
       {(order) => {
-        const step = ORDER_STATUSES.indexOf(order.status);
-        const next = step >= 0 && ORDER_STATUSES[step + 1];
+        const next = nextOrderStatus(order.status);
+        const groups = getFulfillments(order);
         return (
           <div key={order.id}>
             <h2 className="font-serif text-xl font-bold">Order #{order.id}</h2>
@@ -59,6 +65,13 @@ export default function AdminOrders() {
                   <li key={item.id} className="flex justify-between gap-3 py-2">
                     <span>{item.name} × {item.qty}</span><span>{inr(item.price * item.qty)}</span>
                   </li>
+                ))}
+              </ul>
+            )}
+            {groups.some(({ sellerId }) => sellers.some(({ id }) => id === sellerId)) && (
+              <ul aria-label="Shop fulfillment" className="mt-4 space-y-1 text-sm">
+                {groups.map(({ sellerId, status }) => (
+                  <li key={sellerId}>{sellers.find(({ id }) => id === sellerId)?.name ?? "Bihari Bagicha"}: {status}</li>
                 ))}
               </ul>
             )}

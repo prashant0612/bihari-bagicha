@@ -83,9 +83,10 @@ export default function ProductCard({ product, index = 0 }) {
           {qty === 0 ? (
             <button
               onClick={() => addToCart(product)}
-              className="w-full rounded-lg border border-green-800 py-2.5 text-sm font-semibold text-green-900 transition hover:bg-green-800 hover:text-white active:scale-[0.99]"
+              disabled={product.availableStock === 0}
+              className="w-full rounded-lg border border-green-800 py-2.5 text-sm font-semibold text-green-900 transition enabled:hover:bg-green-800 enabled:hover:text-white active:scale-[0.99] disabled:opacity-50"
             >
-              Add to Cart
+              {product.availableStock === 0 ? "Out of stock" : "Add to Cart"}
             </button>
           ) : (
             <div className="flex items-center justify-between rounded-lg border border-green-800 bg-green-50">

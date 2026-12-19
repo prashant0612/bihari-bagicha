@@ -1,4 +1,5 @@
 import { ORDERS_KEY } from "./demoMarketplace";
+import { RETURN_WINDOW } from "./demoOrders";
 import { load } from "../utils/browserStorage";
 
 export const SAMPLE_ORDER_STATUS_KEY = "bb-sample-order-status";
@@ -27,9 +28,10 @@ const sampleOrders = [
   {
     id: "BB1045",
     customer: { name: "Neha Sharma", payment: "Demo UPI" },
-    items: [{ id: "greens-box", name: "Bihar greens box", qty: 1, price: 549 }],
+    items: [{ id: "greens-box", sellerId: "S104", name: "Bihar greens box", qty: 1, price: 549 }],
     total: 549,
     status: "Delivered",
+    deliveredAt: Date.now() - RETURN_WINDOW - 24 * 60 * 60 * 1000,
   },
 ];
 

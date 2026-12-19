@@ -82,7 +82,7 @@ export default function Checkout() {
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
-    placeOrder({
+    const orderError = placeOrder({
       ...form,
       name: form.name.trim(),
       phone: form.phone.trim(),
@@ -91,6 +91,7 @@ export default function Checkout() {
       dateLabel: SLOTS[slotIdx].dateLabel,
       payment: paymentLabel,
     });
+    if (orderError) setErrors({ order: orderError });
   };
 
   if (empty) {
@@ -120,6 +121,7 @@ export default function Checkout() {
       </button>
       <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight text-stone-900">Checkout</h2>
       <p className="mt-1.5 text-sm text-stone-500">Takes less than a minute — your order reaches your door by tomorrow.</p>
+      {errors.order && <p role="alert" className="mt-3 text-sm text-rose-800">{errors.order}</p>}
 
       <form onSubmit={handleSubmit} className="mt-7 grid items-start gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-5">

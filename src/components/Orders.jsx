@@ -1,6 +1,9 @@
 import { useStore } from "../context/StoreContext";
 import { inr } from "../utils/format";
 import { PackageIcon } from "./icons";
+import { getSellers } from "../data/demoMarketplace";
+import { getFulfillments } from "../data/demoOrders";
+import OrderReturn from "./OrderReturn";
 
 const STEPS = ["Confirmed", "On the way", "Delivered"];
 const progressByStatus = { Shipped: 1, "Out for delivery": 1, Delivered: 2 };
@@ -34,6 +37,7 @@ function OrderProgress({ status }) {
 
 export default function Orders() {
   const { orders, goToShop } = useStore();
+  const sellers = getSellers();
 
   return (
     <div className="mx-auto max-w-3xl px-3 py-8 sm:px-6">
@@ -96,6 +100,14 @@ export default function Orders() {
               </div>
 
               <OrderProgress status={o.status} />
+              {o.items.some(({ sellerId }) => sellerId) && (
+                <ul aria-label="Shop delivery status" className="mt-4 space-y-1 text-sm text-stone-600">
+                  {getFulfillments(o).map(({ sellerId, status }) => (
+                    <li key={sellerId}>{sellers.find(({ id }) => id === sellerId)?.name ?? "Bihari Bagicha"}: {status}</li>
+                  ))}
+                </ul>
+              )}
+              <OrderReturn order={o} />
             </li>
           ))}
         </ul>

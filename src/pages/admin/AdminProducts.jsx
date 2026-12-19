@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getProducts, getSellers, PRODUCT_REVIEWS_KEY, saveDecision } from "../../data/demoMarketplace";
+import { recordNotification } from "../../data/demoNotifications";
 import ProductImage from "../../components/ProductImage";
 import { inr } from "../../utils/format";
 import AdminRecords from "./AdminRecords";
@@ -8,24 +9,33 @@ import ReviewActions from "./ReviewActions";
 const approveAction = { label: "Approve product", next: "Live" };
 const rejectAction = { label: "Reject product", next: "Rejected", needsReason: true };
 
-export default function AdminProducts() {
+export default function AdminProducts({ moderator = false }) {
   const [products, setProducts] = useState(getProducts);
   const [error, setError] = useState("");
   const sellers = getSellers();
 
   function review(product, status, reason) {
+    const current = getProducts().find(({ id }) => id === product.id);
+    const owner = getSellers().find(({ id }) => id === product.sellerId);
+    if (current?.status !== product.status || (status === "Live" && product.sellerId && owner?.status !== "Approved")) {
+      setProducts(getProducts());
+      setError("This listing or its seller changed. Review the current status before updating it.");
+      return false;
+    }
     if (!saveDecision(PRODUCT_REVIEWS_KEY, product.id, status, reason)) {
       setError("Couldn't save this decision in this browser.");
       return false;
     }
     setError("");
     setProducts(getProducts());
+    if (product.sellerId) recordNotification("Seller", "WhatsApp", `${product.name}: listing is ${status.toLowerCase()}`);
     return true;
   }
 
   return (
     <AdminRecords
       title="Products"
+      workspace={moderator ? "Moderator" : "Admin"}
       description="Review submissions and control which listings appear in the demo storefront."
       records={products.map((product) => ({ ...product, subtitle: `${product.category} · ${inr(product.price)}` }))}
       statuses={["Pending", "Live", "Rejected", "Hidden"]}
@@ -39,8 +49,8 @@ export default function AdminProducts() {
           if (canPublish) actions.push(approveAction);
           actions.push(rejectAction);
         }
-        if (status === "Live") actions.push({ label: "Hide listing", next: "Hidden" });
-        if (status === "Hidden" && canPublish) actions.push({ label: "Restore listing", next: "Live" });
+        if (!moderator && status === "Live") actions.push({ label: "Hide listing", next: "Hidden" });
+        if (!moderator && status === "Hidden" && canPublish) actions.push({ label: "Restore listing", next: "Live" });
 
         return (
           <div key={id}>

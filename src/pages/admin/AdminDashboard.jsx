@@ -1,4 +1,4 @@
-import AdminLayout from "./AdminLayout";
+import WorkspaceLayout from "../../components/WorkspaceLayout";
 import { getAdminOrders } from "../../data/adminDashboard";
 import { getProducts, getSellers } from "../../data/demoMarketplace";
 import { CartIcon, CashIcon, ClockIcon, PackageIcon } from "../../components/icons";
@@ -27,7 +27,7 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <AdminLayout>
+    <WorkspaceLayout>
       <header className="rounded-2xl bg-green-900 px-5 py-6 text-white sm:px-7">
         <p className="text-xs font-bold uppercase tracking-widest text-green-100">Marketplace overview</p>
         <h1 className="mt-2 font-serif text-3xl font-bold sm:text-4xl">Admin dashboard</h1>
@@ -93,6 +93,6 @@ export default function AdminDashboard() {
           </dl>
         </section>
       </div>
-    </AdminLayout>
+    </WorkspaceLayout>
   );
 }
