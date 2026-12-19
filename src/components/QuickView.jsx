@@ -7,7 +7,7 @@ import { CheckIcon, HeartIcon, MinusIcon, PinIcon, PlusIcon, StarIcon, TruckIcon
 const EASE = { transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" };
 
 export default function QuickView() {
-  const { quickView: product, setQuickView, addToCart, toggleWishlist, inWishlist, setCartOpen, cartOpen } = useStore();
+  const { quickView: product, setQuickView, addToCart, toggleWishlist, inWishlist, setCartOpen, cartOpen, freeDeliveryMessage } = useStore();
   const [qty, setLocalQty] = useState(1);
   const [renderProduct, setRenderProduct] = useState(null);
   const [phase, setPhase] = useState("opening"); // opening | open | closing
@@ -198,7 +198,7 @@ export default function QuickView() {
 
             <p className="mt-3.5 flex items-center gap-1.5 text-xs text-stone-400">
               <TruckIcon className="h-4 w-4" />
-              Free delivery over ₹499 · Arrives in Bangalore by tomorrow
+               {freeDeliveryMessage} · Arrives in Bangalore by tomorrow
             </p>
           </div>
         </div>

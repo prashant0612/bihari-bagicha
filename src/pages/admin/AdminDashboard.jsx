@@ -1,27 +1,31 @@
 import AdminLayout from "./AdminLayout";
-import { dashboardTotals, pendingApprovals, recentOrders } from "../../data/adminDashboard";
+import { getAdminOrders } from "../../data/adminDashboard";
+import { getProducts, getSellers } from "../../data/demoMarketplace";
 import { CartIcon, CashIcon, ClockIcon, PackageIcon } from "../../components/icons";
 import { inr } from "../../utils/format";
-
-const overview = [
-  { label: "Total orders", value: dashboardTotals.orders, Icon: CartIcon },
-  { label: "Gross sales", value: inr(dashboardTotals.sales), Icon: CashIcon },
-  { label: "Active sellers", value: dashboardTotals.activeSellers, Icon: PackageIcon },
-  {
-    label: "Pending approvals",
-    value: pendingApprovals.reduce((total, item) => total + item.count, 0),
-    Icon: ClockIcon,
-  },
-];
 
 const statusColors = {
   Confirmed: "bg-blue-50 text-blue-800",
   Packed: "bg-amber-50 text-amber-900",
   Shipped: "bg-violet-50 text-violet-800",
+  "Out for delivery": "bg-violet-50 text-violet-800",
   Delivered: "bg-green-50 text-green-800",
 };
 
 export default function AdminDashboard() {
+  const sellers = getSellers();
+  const orders = getAdminOrders();
+  const pendingApprovals = [
+    { name: "Seller applications", count: sellers.filter(({ status }) => status === "Pending").length, href: "/admin/sellers" },
+    { name: "Product submissions", count: getProducts().filter(({ status }) => status === "Pending").length, href: "/admin/products" },
+  ];
+  const overview = [
+    { label: "Total orders", value: orders.length, Icon: CartIcon },
+    { label: "Gross sales", value: inr(orders.reduce((sum, order) => sum + order.total, 0)), Icon: CashIcon },
+    { label: "Active sellers", value: sellers.filter(({ status }) => status === "Approved").length, Icon: PackageIcon },
+    { label: "Pending approvals", value: pendingApprovals.reduce((total, item) => total + item.count, 0), Icon: ClockIcon },
+  ];
+
   return (
     <AdminLayout>
       <header className="rounded-2xl bg-green-900 px-5 py-6 text-white sm:px-7">
@@ -59,10 +63,10 @@ export default function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {recentOrders.map(({ id, customer, status, total }) => (
+                {orders.slice(0, 4).map(({ id, customer, status, total }) => (
                   <tr key={id}>
                     <th scope="row" className="whitespace-nowrap px-4 py-3 font-semibold">#{id}</th>
-                    <td className="px-4 py-3">{customer}</td>
+                    <td className="px-4 py-3">{customer.name}</td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2 py-1 text-xs font-semibold ${statusColors[status]}`}>
                         {status}
@@ -80,9 +84,9 @@ export default function AdminDashboard() {
           <h2 id="approvals-title" className="font-serif text-xl font-bold">Awaiting review</h2>
           <p className="mt-1 text-sm text-stone-600">Seller and product submissions waiting for approval.</p>
           <dl className="mt-3 divide-y divide-stone-100">
-            {pendingApprovals.map(({ name, count }) => (
+            {pendingApprovals.map(({ name, count, href }) => (
               <div key={name} className="flex items-center justify-between gap-3 py-3 text-sm last:pb-0">
-                <dt className="font-medium">{name}</dt>
+                <dt className="font-medium"><a href={href} className="hover:underline">{name}</a></dt>
                 <dd className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">{count}</dd>
               </div>
             ))}

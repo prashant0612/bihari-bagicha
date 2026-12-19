@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { ArrowRightIcon, LeafIcon } from "../../components/icons";
 
-const upcomingSections = ["Sellers", "Products", "Orders", "Settings"];
+const sections = [
+  { name: "Dashboard", href: "/admin" },
+  { name: "Sellers", href: "/admin/sellers" },
+  { name: "Products", href: "/admin/products" },
+  { name: "Orders", href: "/admin/orders" },
+  { name: "Settings", href: "/admin/settings" },
+];
 
 export default function AdminLayout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const path = window.location.pathname.replace(/\/$/, "");
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -36,15 +43,15 @@ export default function AdminLayout({ children }) {
           className={`${menuOpen ? "block" : "hidden"} px-4 pb-5 lg:flex lg:flex-1 lg:flex-col`}
         >
           <ul className="space-y-1 text-sm">
-            <li>
-              <a href="/admin" aria-current="page" className="block rounded-lg bg-green-800 px-3 py-2.5 font-semibold">
-                Dashboard
-              </a>
-            </li>
-            {upcomingSections.map((section) => (
-              <li key={section} className="flex items-center justify-between gap-2 px-3 py-2.5 text-green-100">
-                <span>{section}</span>
-                <span className="rounded bg-green-900 px-2 py-0.5 text-xs text-green-200">Coming soon</span>
+            {sections.map(({ name, href }) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  aria-current={path === href ? "page" : undefined}
+                  className="block rounded-lg px-3 py-2.5 hover:bg-green-900 aria-[current=page]:bg-green-800 aria-[current=page]:font-semibold"
+                >
+                  {name}
+                </a>
               </li>
             ))}
           </ul>

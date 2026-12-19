@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useStore } from "../context/StoreContext";
-import { PRODUCTS } from "../data/products";
 import { HERO_IMAGE } from "../data/productImages";
 import { inr } from "../utils/format";
 import ProductImage from "./ProductImage";
@@ -11,7 +10,6 @@ const POPULAR = ["Shahi Litchi", "Parwal", "Makhana", "Mustard Greens", "Jardalu
 const TICKS = [
   "Picked in the morning, delivered the next day",
   "No cold storage, no middlemen",
-  "Free delivery on orders over ₹499",
 ];
 
 function CountUp({ to, suffix = "" }) {
@@ -46,8 +44,8 @@ const STATS = [
 ];
 
 export default function Hero() {
-  const { goToShop } = useStore();
-  const featured = PRODUCTS.find((p) => p.id === "jardalu-aam");
+  const { goToShop, products, freeDeliveryMessage } = useStore();
+  const featured = products.find((p) => p.id === "jardalu-aam");
 
   return (
     <section className="relative overflow-hidden rounded-[28px] border border-stone-200/80 bg-[#f6f3ec] shadow-[0_24px_60px_rgba(28,40,28,0.08)]">
@@ -110,7 +108,7 @@ export default function Hero() {
             style={{ animationDelay: "210ms" }}
             className="animate-fade-up mt-6 space-y-2.5"
           >
-            {TICKS.map((point) => (
+            {[...TICKS, freeDeliveryMessage].map((point) => (
               <li key={point} className="flex items-center gap-2.5 text-sm font-medium text-stone-700">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-800/10">
                   <CheckIcon className="h-3 w-3 text-green-900" />

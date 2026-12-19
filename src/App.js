@@ -10,6 +10,18 @@ import Toast from "./components/Toast";
 import BackToTop from "./components/BackToTop";
 import Home from "./pages/Home";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminSellers from "./pages/admin/AdminSellers";
+import AdminProducts from "./pages/admin/AdminProducts";
+import AdminOrders from "./pages/admin/AdminOrders";
+import AdminSettings from "./pages/admin/AdminSettings";
+
+const adminPages = new Map([
+  ["/admin", AdminDashboard],
+  ["/admin/sellers", AdminSellers],
+  ["/admin/products", AdminProducts],
+  ["/admin/orders", AdminOrders],
+  ["/admin/settings", AdminSettings],
+]);
 
 function Shell() {
   const { view } = useStore();
@@ -37,8 +49,9 @@ function Shell() {
 }
 
 export default function App() {
-  if (window.location.pathname.replace(/\/$/, "") === "/admin") {
-    return <AdminDashboard />;
+  const AdminPage = adminPages.get(window.location.pathname.replace(/\/$/, ""));
+  if (AdminPage) {
+    return <AdminPage />;
   }
 
   return (

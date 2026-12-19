@@ -1,9 +1,9 @@
-import { CATEGORIES, PRODUCTS } from "../data/products";
+import { CATEGORIES } from "../data/products";
 import { useStore } from "../context/StoreContext";
 
 export default function CategoryBar({ resultCount }) {
   const {
-    category, setCategory, sortBy, setSortBy,
+    products, category, setCategory, sortBy, setSortBy,
     searchQuery, wishlistOnly, setWishlistOnly, setSearchQuery,
   } = useStore();
 
@@ -13,7 +13,7 @@ export default function CategoryBar({ resultCount }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         {CATEGORIES.map((cat) => {
-          const count = cat === "All" ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === cat).length;
+          const count = cat === "All" ? products.length : products.filter((p) => p.category === cat).length;
           const active = category === cat && !wishlistOnly;
           return (
             <button

@@ -3,7 +3,7 @@ import { CATEGORIES } from "../data/products";
 import { LeafIcon, MailIcon, PhoneIcon, PinIcon } from "./icons";
 
 export default function Footer() {
-  const { setView, goToShop } = useStore();
+  const { setView, goToShop, freeDeliveryMessage } = useStore();
 
   return (
     <footer className="mt-16 bg-stone-950 text-stone-300">
@@ -52,7 +52,7 @@ export default function Footer() {
                 My Orders
               </button>
             </li>
-            <li className="text-stone-400">Free delivery on orders over ₹499</li>
+            <li className="text-stone-400">{freeDeliveryMessage}</li>
             <li className="text-stone-400">Delivery slots: 8–11 AM &amp; 5–8 PM</li>
             <li className="text-stone-400">Cash on Delivery available</li>
           </ul>

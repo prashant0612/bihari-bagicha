@@ -3,7 +3,6 @@ import Hero from "../components/Hero";
 import CategoryBar from "../components/CategoryBar";
 import ProductCard from "../components/ProductCard";
 import Reveal from "../components/Reveal";
-import { PRODUCTS } from "../data/products";
 import { useStore } from "../context/StoreContext";
 import { discountPct } from "../utils/format";
 import {
@@ -13,7 +12,7 @@ import {
 const PERKS = [
   { Icon: LeafIcon, title: "Direct from farms", text: "Collected straight from farmers in Bihar — no wholesale markets, no middlemen." },
   { Icon: ShieldIcon, title: "No cold storage", text: "Picked in the morning and delivered the next day. Freshness you can taste." },
-  { Icon: TruckIcon, title: "24-hour delivery", text: "Order today, cook tomorrow. Free delivery on orders over ₹499." },
+  { Icon: TruckIcon, title: "24-hour delivery", text: "Order today, cook tomorrow.", showDeliveryOffer: true },
   { Icon: ClockIcon, title: "Convenient slots", text: "Choose morning (8–11 AM) or evening (5–8 PM) delivery, every day." },
 ];
 
@@ -121,12 +120,12 @@ function MarqueeStrip() {
 }
 
 export default function Home() {
-  const { category, searchQuery, sortBy, wishlistOnly, wishlist, setSearchQuery, setCategory, setWishlistOnly, goToShop } = useStore();
+  const { products, freeDeliveryMessage, category, searchQuery, sortBy, wishlistOnly, wishlist, setSearchQuery, setCategory, setWishlistOnly, goToShop } = useStore();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
   const filtered = useMemo(() => {
-    let list = PRODUCTS;
+    let list = products;
     if (wishlistOnly) {
       list = list.filter((p) => wishlist.includes(p.id));
     } else if (category !== "All") {
@@ -134,9 +133,9 @@ export default function Home() {
     }
     list = applySearch(list, searchQuery);
     return applySort(list, sortBy);
-  }, [category, searchQuery, sortBy, wishlistOnly, wishlist]);
+  }, [products, category, searchQuery, sortBy, wishlistOnly, wishlist]);
 
-  const specials = useMemo(() => PRODUCTS.filter((p) => p.special), []);
+  const specials = useMemo(() => products.filter((p) => p.special), [products]);
 
   const clearAll = () => {
     setSearchQuery("");
@@ -159,14 +158,16 @@ export default function Home() {
       {/* Trust bar */}
       <Reveal className="mt-6">
         <section className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-stone-200 bg-stone-200 sm:grid-cols-2 lg:grid-cols-4">
-          {PERKS.map(({ Icon, title, text }) => (
+          {PERKS.map(({ Icon, title, text, showDeliveryOffer }) => (
             <div key={title} className="flex gap-3.5 bg-white p-5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-green-800 ring-1 ring-green-100">
                 <Icon className="h-5 w-5" />
               </span>
               <span>
                 <h3 className="text-sm font-semibold text-stone-900">{title}</h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-stone-500">{text}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-stone-500">
+                  {text}{showDeliveryOffer && ` ${freeDeliveryMessage}.`}
+                </p>
               </span>
             </div>
           ))}
@@ -261,7 +262,7 @@ export default function Home() {
         <div className="mt-6 grid gap-8 sm:grid-cols-3">
           {[
             { n: "01", title: "Pick your items", text: "Search or browse by category — parwal, greens, litchi, whatever you are craving this week." },
-            { n: "02", title: "Add to cart", text: "Choose your quantity and check out in over a minute. Delivery is free over ₹499." },
+            { n: "02", title: "Add to cart", text: `Choose your quantity and check out in over a minute. ${freeDeliveryMessage}.` },
             { n: "03", title: "Delivered home", text: "Fresh produce from Bihar reaches your Bangalore home by tomorrow, in your chosen slot." },
           ].map((s, i) => (
             <Reveal key={s.n} delay={i * 120}>

@@ -3,6 +3,34 @@ import { inr } from "../utils/format";
 import { PackageIcon } from "./icons";
 
 const STEPS = ["Confirmed", "On the way", "Delivered"];
+const progressByStatus = { Shipped: 1, "Out for delivery": 1, Delivered: 2 };
+
+function OrderProgress({ status }) {
+  const progress = progressByStatus[status] ?? 0;
+
+  return (
+    <div className="mt-5 flex items-center" aria-label="Order status">
+      {STEPS.map((step, index) => (
+        <div key={step} className={`flex items-center ${index < STEPS.length - 1 ? "flex-1" : ""}`}>
+          <span className="flex flex-col items-center gap-1.5">
+            <span className={`h-2.5 w-2.5 rounded-full ring-2 ${
+              index <= progress ? "bg-green-800 ring-green-800/20" : "bg-stone-200 ring-stone-100"
+            }`} />
+            <span
+              aria-current={index === progress ? "step" : undefined}
+              className={`whitespace-nowrap text-[11px] font-medium ${index <= progress ? "text-green-900" : "text-stone-400"}`}
+            >
+              {step}
+            </span>
+          </span>
+          {index < STEPS.length - 1 && (
+            <span className={`mx-2 mb-5 h-px flex-1 ${index < progress ? "bg-green-800/40" : "bg-stone-200"}`} />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Orders() {
   const { orders, goToShop } = useStore();
@@ -67,26 +95,7 @@ export default function Orders() {
                 )}
               </div>
 
-              {/* Status tracker */}
-              <div className="mt-5 flex items-center" aria-label="Order status">
-                {STEPS.map((step, idx) => (
-                  <div key={step} className={`flex items-center ${idx < STEPS.length - 1 ? "flex-1" : ""}`}>
-                    <span className="flex flex-col items-center gap-1.5">
-                      <span
-                        className={`h-2.5 w-2.5 rounded-full ring-2 ${
-                          idx === 0 ? "bg-green-800 ring-green-800/20" : "bg-stone-200 ring-stone-100"
-                        }`}
-                      />
-                      <span className={`whitespace-nowrap text-[11px] font-medium ${idx === 0 ? "text-green-900" : "text-stone-400"}`}>
-                        {step}
-                      </span>
-                    </span>
-                    {idx < STEPS.length - 1 && (
-                      <span className={`mx-2 mb-5 h-px flex-1 ${idx === 0 ? "bg-green-800/40" : "bg-stone-200"}`} />
-                    )}
-                  </div>
-                ))}
-              </div>
+              <OrderProgress status={o.status} />
             </li>
           ))}
         </ul>

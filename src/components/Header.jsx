@@ -7,7 +7,7 @@ import {
 
 export default function Header() {
   const {
-    cartCount, wishlist, wishlistOnly, setWishlistOnly, setCartOpen,
+    cartCount, wishlist, wishlistOnly, setWishlistOnly, setCartOpen, freeDeliveryMessage,
     searchQuery, setSearchQuery, setView, view, orders, goToShop, category, setCategory,
   } = useStore();
 
@@ -79,7 +79,7 @@ export default function Header() {
             <PhoneIcon className="h-3.5 w-3.5 text-amber-400" />
             98765 43210
             <span className="mx-1 text-green-200/40">|</span>
-            Free delivery over ₹499
+            {freeDeliveryMessage}
           </p>
         </div>
       </div>
