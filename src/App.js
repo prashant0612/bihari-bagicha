@@ -9,6 +9,7 @@ import Orders from "./components/Orders";
 import Toast from "./components/Toast";
 import BackToTop from "./components/BackToTop";
 import Home from "./pages/Home";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
 function Shell() {
   const { view } = useStore();
@@ -36,6 +37,10 @@ function Shell() {
 }
 
 export default function App() {
+  if (window.location.pathname.replace(/\/$/, "") === "/admin") {
+    return <AdminDashboard />;
+  }
+
   return (
     <StoreProvider>
       <Shell />
