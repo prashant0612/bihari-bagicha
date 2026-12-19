@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useStore, FREE_DELIVERY_THRESHOLD } from "../context/StoreContext";
+import { useStore } from "../context/StoreContext";
 import { inr } from "../utils/format";
 import ProductImage from "./ProductImage";
 import { ArrowRightIcon, MinusIcon, PackageIcon, PlusIcon, TrashIcon, XIcon, CheckIcon } from "./icons";
@@ -9,7 +9,7 @@ const EASE = { transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" };
 export default function CartDrawer() {
   const {
     cartOpen, setCartOpen, cartItems, setQty, removeFromCart,
-    subtotal, deliveryFee, savings, grandTotal, setView, goToShop, quickView,
+    subtotal, deliveryFee, savings, grandTotal, setView, goToShop, quickView, freeDeliveryThreshold,
   } = useStore();
 
   const [rendered, setRendered] = useState(false);
@@ -56,8 +56,8 @@ export default function CartDrawer() {
   if (!rendered) return null;
 
   const visible = phase === "open";
-  const remaining = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
-  const progress = Math.min(100, (subtotal / FREE_DELIVERY_THRESHOLD) * 100);
+  const remaining = Math.max(0, freeDeliveryThreshold - subtotal);
+  const progress = remaining === 0 ? 100 : (subtotal / freeDeliveryThreshold) * 100;
   const count = cartItems.reduce((s, i) => s + i.qty, 0);
 
   const goCheckout = () => {

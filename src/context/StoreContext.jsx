@@ -1,27 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { PRODUCTS } from "../data/products";
-
-export const FREE_DELIVERY_THRESHOLD = 499;
-export const DELIVERY_FEE = 49;
+import {
+  DELIVERY_SETTINGS_KEY, getDeliverySettings, getLiveProducts, ORDERS_KEY,
+  PRODUCT_REVIEWS_KEY, PRODUCT_STOCK_KEY, PRODUCT_SUBMISSIONS_KEY, SELLER_REVIEWS_KEY,
+} from "../data/demoMarketplace";
+import { recordNotification } from "../data/demoNotifications";
+import { load, save } from "../utils/browserStorage";
+import { inr } from "../utils/format";
 
 const StoreContext = createContext(null);
-
-function load(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function save(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* storage unavailable (dummy frontend) */
-  }
-}
 
 export function StoreProvider({ children }) {
   // ---- catalogue / UI state ----
@@ -31,20 +17,37 @@ export function StoreProvider({ children }) {
   const [sortBy, setSortBy] = useState("popular");
   const [wishlistOnly, setWishlistOnly] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [quickView, setQuickView] = useState(null); // product or null
+  const [quickViewProduct, setQuickView] = useState(null);
   const [toast, setToast] = useState("");
 
   // ---- persisted state ----
   const [cart, setCart] = useState(() => load("bb-cart", [])); // [{id, qty}]
   const [wishlist, setWishlist] = useState(() => load("bb-wishlist", [])); // [id]
-  const [orders, setOrders] = useState(() => load("bb-orders", []));
+  const [orders, setOrders] = useState(() => load(ORDERS_KEY, []));
+  const [products, setProducts] = useState(getLiveProducts);
+  const [deliverySettings, setDeliverySettings] = useState(getDeliverySettings);
   const [lastOrder, setLastOrder] = useState(null);
 
   const toastTimer = useRef(null);
 
-  useEffect(() => save("bb-cart", cart), [cart]);
-  useEffect(() => save("bb-wishlist", wishlist), [wishlist]);
-  useEffect(() => save("bb-orders", orders), [orders]);
+  useEffect(() => {
+    save("bb-cart", cart);
+  }, [cart]);
+
+  useEffect(() => {
+    save("bb-wishlist", wishlist);
+  }, [wishlist]);
+  useEffect(() => {
+    function syncDemoData({ key }) {
+      if (key === ORDERS_KEY || key === null) setOrders(load(ORDERS_KEY, []));
+      if (key === DELIVERY_SETTINGS_KEY || key === null) setDeliverySettings(getDeliverySettings());
+      if ([ORDERS_KEY, PRODUCT_REVIEWS_KEY, PRODUCT_STOCK_KEY, PRODUCT_SUBMISSIONS_KEY, SELLER_REVIEWS_KEY, null].includes(key)) {
+        setProducts(getLiveProducts());
+      }
+    }
+    window.addEventListener("storage", syncDemoData);
+    return () => window.removeEventListener("storage", syncDemoData);
+  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -61,22 +64,28 @@ export function StoreProvider({ children }) {
     () =>
       cart
         .map((item) => {
-          const product = PRODUCTS.find((p) => p.id === item.id);
+          const product = products.find((p) => p.id === item.id);
           return product ? { ...product, qty: item.qty, lineTotal: product.price * item.qty } : null;
         })
         .filter(Boolean),
-    [cart]
+    [cart, products]
   );
 
-  const cartCount = useMemo(() => cart.reduce((s, i) => s + i.qty, 0), [cart]);
+  const cartCount = useMemo(() => cartItems.reduce((s, i) => s + i.qty, 0), [cartItems]);
   const subtotal = useMemo(() => cartItems.reduce((s, i) => s + i.lineTotal, 0), [cartItems]);
   const mrpTotal = useMemo(
     () => cartItems.reduce((s, i) => s + i.mrp * i.qty, 0),
     [cartItems]
   );
   const savings = mrpTotal - subtotal;
-  const deliveryFee = subtotal === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+  const { fee, freeThreshold } = deliverySettings;
+  const freeDeliveryThreshold = fee === 0 ? 0 : freeThreshold;
+  const deliveryFee = subtotal === 0 || subtotal >= freeDeliveryThreshold ? 0 : fee;
+  const freeDeliveryMessage = freeDeliveryThreshold === 0
+    ? "Free delivery on all orders"
+    : `Free delivery on orders of ${inr(freeDeliveryThreshold)} or more`;
   const grandTotal = subtotal + deliveryFee;
+  const quickView = products.find((product) => product.id === quickViewProduct?.id) ?? null;
 
   const qtyOf = useCallback((id) => cart.find((i) => i.id === id)?.qty || 0, [cart]);
   const inWishlist = useCallback((id) => wishlist.includes(id), [wishlist]);
@@ -84,6 +93,11 @@ export function StoreProvider({ children }) {
   // ---- actions ----
   const addToCart = useCallback(
     (product, qty = 1, silent = false) => {
+      const current = products.find(({ id }) => id === product.id);
+      if (!current || qtyOf(product.id) + qty > (current.availableStock ?? Infinity)) {
+        showToast("Not enough stock for that quantity");
+        return false;
+      }
       setCart((prev) => {
         const exists = prev.find((i) => i.id === product.id);
         if (exists) {
@@ -92,25 +106,32 @@ export function StoreProvider({ children }) {
         return [...prev, { id: product.id, qty }];
       });
       if (!silent) showToast(`${product.name} added to cart`);
+      return true;
     },
-    [showToast]
+    [products, qtyOf, showToast]
   );
 
   const setQty = useCallback((id, qty) => {
+    const product = products.find((entry) => entry.id === id);
+    const exceedsStock = qty > (product?.availableStock ?? Infinity) && qty >= qtyOf(id);
+    if (qty > 0 && (!product || exceedsStock)) {
+      showToast("Not enough stock for that quantity");
+      return;
+    }
     setCart((prev) =>
       qty <= 0
         ? prev.filter((i) => i.id !== id)
         : prev.map((i) => (i.id === id ? { ...i, qty } : i))
     );
-  }, []);
+  }, [products, qtyOf, showToast]);
 
   const removeFromCart = useCallback(
     (id) => {
       setCart((prev) => prev.filter((i) => i.id !== id));
-      const p = PRODUCTS.find((x) => x.id === id);
+      const p = products.find((x) => x.id === id);
       if (p) showToast(`${p.name} removed from cart`);
     },
-    [showToast]
+    [products, showToast]
   );
 
   const toggleWishlist = useCallback(
@@ -126,20 +147,38 @@ export function StoreProvider({ children }) {
 
   const placeOrder = useCallback(
     (form) => {
+      const latestProducts = getLiveProducts();
+      const latestSettings = getDeliverySettings();
+      const available = new Map(latestProducts.map((product) => [product.id, product]));
+      const hasUnavailableItem = cartItems.some(({ id, qty }) => {
+        const product = available.get(id);
+        return !product || qty > (product.availableStock ?? Infinity);
+      });
+      const priceChanged = cartItems.some(({ id, price, mrp }) => {
+        const product = available.get(id);
+        return product && (product.price !== price || product.mrp !== mrp);
+      });
+      if (!cartItems.length || hasUnavailableItem || priceChanged || latestSettings.fee !== fee || latestSettings.freeThreshold !== freeThreshold) {
+        setProducts(latestProducts);
+        setDeliverySettings(latestSettings);
+        return "Availability or delivery charges changed. Review your cart before placing the order.";
+      }
+
       const order = {
-        id: `BB${Date.now().toString().slice(-6)}`,
+        id: `BB${Date.now().toString(36).toUpperCase()}`,
         date: new Date().toLocaleDateString("en-IN", {
           day: "numeric",
           month: "short",
           year: "numeric",
         }),
-        items: cartItems.map(({ id, name, emoji, price, qty, unit }) => ({
+        items: cartItems.map(({ id, name, emoji, price, qty, unit, sellerId }) => ({
           id,
           name,
           emoji,
           price,
           qty,
           unit,
+          sellerId,
         })),
         subtotal,
         deliveryFee,
@@ -149,14 +188,21 @@ export function StoreProvider({ children }) {
         status: "Confirmed",
         eta: `${form.slot} — ${form.dateLabel}`,
       };
-      setOrders((prev) => [order, ...prev]);
+      const nextOrders = [order, ...load(ORDERS_KEY, orders)];
+      if (!save(ORDERS_KEY, nextOrders)) return "This browser couldn’t save the demo order.";
+      recordNotification("Buyer", "WhatsApp", `Order #${order.id} confirmed`);
+      if (order.items.some(({ sellerId }) => sellerId)) {
+        recordNotification("Seller", "WhatsApp", `New seller order in #${order.id}`);
+      }
+      setOrders(nextOrders);
+      setProducts(getLiveProducts());
       setLastOrder(order);
       setCart([]);
       setCartOpen(false);
       setView("success");
-      return order;
+      return null;
     },
-    [cartItems, subtotal, deliveryFee, savings, grandTotal]
+    [cartItems, subtotal, deliveryFee, savings, grandTotal, orders, fee, freeThreshold]
   );
 
   const goToShop = useCallback((cat = "All", query = "") => {
@@ -170,6 +216,7 @@ export function StoreProvider({ children }) {
   }, []);
 
   const value = {
+    products, freeDeliveryThreshold, freeDeliveryMessage,
     view, setView,
     searchQuery, setSearchQuery,
     category, setCategory,
